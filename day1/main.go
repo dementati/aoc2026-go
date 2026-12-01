@@ -8,7 +8,7 @@ import (
 	"github.com/dementati/aoc2026-go/shared"
 )
 
-func Star1(input string) (any, error) {
+func solve(input string, sortFunc func(int, int) int) (any, error) {
 	ints, err := shared.ReadFileAsIntegerLines(input)
 
 	if err != nil {
@@ -22,7 +22,7 @@ func Star1(input string) (any, error) {
 
 	keys := slices.Collect(maps.Keys(counts))
 	slices.SortFunc(keys, func(a, b int) int {
-		return cmp.Compare(counts[b], counts[a])
+		return sortFunc(counts[a], counts[b])
 	})
 
 	out := 1
@@ -33,6 +33,14 @@ func Star1(input string) (any, error) {
 	return out, err
 }
 
+func Star1(input string) (any, error) {
+	return solve(input, func(a, b int) int {
+		return cmp.Compare(b, a)
+	})
+}
+
 func Star2(input string) (any, error) {
-	return nil, nil
+	return solve(input, func(a, b int) int {
+		return cmp.Compare(a, b)
+	})
 }
