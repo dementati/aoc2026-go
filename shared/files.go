@@ -13,7 +13,8 @@ func ReadFileAsStr(name string) (string, error) {
 		return "", err
 	}
 
-	return string(data), nil
+	content := string(data)
+	return strings.TrimSpace(content), nil
 }
 
 func ReadFileAsLines(name string) ([]string, error) {
@@ -23,7 +24,6 @@ func ReadFileAsLines(name string) ([]string, error) {
 		return nil, err
 	}
 
-	content = strings.TrimSpace(content)
 	return strings.Split(content, "\n"), nil
 }
 
