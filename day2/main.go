@@ -17,36 +17,24 @@ func jump(cur, target int) int {
 }
 
 func Star1(input string) (any, error) {
-	program, err := shared.ReadFileAsStr(input)
-
-	if err != nil {
-		return nil, err
-	}
-
 	dist := 0
-	for _, c := range program {
+	for _, c := range input {
 		cur := dist % len(pat)
 		target := strings.IndexRune(pat, c)
 		dist += jump(cur, target)
 	}
 
-	return dist, err
+	return dist, nil
 }
 
 func Star2(input string) (any, error) {
-	program, err := shared.ReadFileAsStr(input)
-
-	if err != nil {
-		return nil, err
-	}
-
 	moves := map[int]int{}
-	for _, c := range program {
+	for _, c := range input {
 		moves[strings.IndexRune(pat, c)] += 1
 	}
 
 	dist := 0
-	for range len(program) {
+	for range len(input) {
 		cur := dist % len(pat)
 		for i := range len(pat) {
 			move := shared.Mod(cur-i, len(pat))
@@ -58,5 +46,5 @@ func Star2(input string) (any, error) {
 		}
 	}
 
-	return dist, err
+	return dist, nil
 }

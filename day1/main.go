@@ -9,7 +9,7 @@ import (
 )
 
 func solve(input string, sortFunc func(int, int) int) (any, error) {
-	ints, err := shared.ReadFileAsIntegerLines(input)
+	ints, err := shared.SplitIntegerLines(input)
 
 	if err != nil {
 		return nil, err

@@ -27,8 +27,14 @@ func main() {
 
 	solve := parts[star-1]
 
+	inputContent, err := shared.ReadFileAsStr(input)
+
+	if err != nil {
+		log.Fatalf("ERROR: couldn't read input file %v: %v", input, err)
+	}
+
 	start := time.Now()
-	ans, err := solve(input)
+	ans, err := solve(inputContent)
 	if err != nil {
 		log.Fatalf("ERROR! day %d star %d input: %s: %v", day, star, input, err)
 	}
