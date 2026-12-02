@@ -7,8 +7,8 @@ import (
 
 func TestStar1(t *testing.T) {
 	tests := []shared.TestCase{
-		{"example1", "obbvb", 16},
-		{"example2", "rvvvbg", 33},
+		shared.Case("example1", "obbvb", 16),
+		shared.Case("example2", "rvvvbg", 33),
 		shared.FileCase(t, "input", "input.txt", 3604),
 	}
 
@@ -17,8 +17,8 @@ func TestStar1(t *testing.T) {
 
 func TestStar2(t *testing.T) {
 	tests := []shared.TestCase{
-		{"example1", "rybryb", 32},
-		{"example2", "vrvbvg", 33},
+		shared.Case("example1", "rybryb", 32),
+		shared.Case("example2", "vrvbvg", 33),
 		shared.FileCase(t, "input", "input.txt", 5965),
 	}
 

@@ -12,6 +12,10 @@ type TestCase struct {
 	Want  any
 }
 
+func Case(name string, input string, want any) TestCase {
+	return TestCase{Name: name, Input: input, Want: want}
+}
+
 func FileCase(t *testing.T, name string, path string, want any) TestCase {
 	content, err := ReadFileAsStr(path)
 
@@ -19,7 +23,7 @@ func FileCase(t *testing.T, name string, path string, want any) TestCase {
 		t.Fatalf("couldn't read file from path %v", path)
 	}
 
-	return TestCase{name, content, want}
+	return Case(name, content, want)
 }
 
 func RunTests(t *testing.T, solver Solver, cases []TestCase) {
