@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"maps"
 	"slices"
+
+	"github.com/dementati/aoc2026-go/shared"
 )
 
 type pos struct {
@@ -23,6 +25,10 @@ func setKey(s posSet) string {
 	})
 
 	return fmt.Sprint(keys)
+}
+
+func squareKey(t1, t2, t3, t4 pos) string {
+	return setKey(posSet{t1: {}, t2: {}, t3: {}, t4: {}})
 }
 
 func parseMap(input string) posSet {
@@ -45,13 +51,6 @@ func parseMap(input string) posSet {
 	return out
 }
 
-func abs(x int) int {
-	if x < 0 {
-		return -x
-	}
-	return x
-}
-
 func findSquare(t1, t2 pos, trees posSet) string {
 
 	// Skip vertical and horizontal aligned trees
@@ -60,7 +59,7 @@ func findSquare(t1, t2 pos, trees posSet) string {
 	}
 
 	// Skip non-squares
-	if abs(t1.x-t2.x) != abs(t1.y-t2.y) {
+	if shared.Abs(t1.x-t2.x) != shared.Abs(t1.y-t2.y) {
 		return ""
 	}
 
@@ -77,18 +76,10 @@ func findSquare(t1, t2 pos, trees posSet) string {
 		return ""
 	}
 
-	out := posSet{}
-	out[t1] = struct{}{}
-	out[t2] = struct{}{}
-	out[t3] = struct{}{}
-	out[t4] = struct{}{}
-
-	return setKey(out)
+	return squareKey(t1, t2, t3, t4)
 }
 
 func findRotSquare(t1, t2 pos, trees posSet) string {
-
-	// Skip same
 	if t1 == t2 {
 		return ""
 	}
@@ -109,16 +100,10 @@ func findRotSquare(t1, t2 pos, trees posSet) string {
 		return ""
 	}
 
-	out := posSet{}
-	out[t1] = struct{}{}
-	out[t2] = struct{}{}
-	out[t3] = struct{}{}
-	out[t4] = struct{}{}
-
-	return setKey(out)
+	return squareKey(t1, t2, t3, t4)
 }
 
-func Star1(input string) (any, error) {
+func countSquares(input string, findSquare func(t1, t2 pos, trees posSet) string) int {
 	trees := parseMap(input)
 
 	squares := map[string]struct{}{}
@@ -139,29 +124,13 @@ func Star1(input string) (any, error) {
 		}
 	}
 
-	return len(squares), nil
+	return len(squares)
+}
+
+func Star1(input string) (any, error) {
+	return countSquares(input, findSquare), nil
 }
 
 func Star2(input string) (any, error) {
-	trees := parseMap(input)
-
-	squares := map[string]struct{}{}
-	visited := map[pos]struct{}{}
-
-	for t1 := range trees {
-		visited[t1] = struct{}{}
-		for t2 := range trees {
-			_, ok := visited[t2]
-			if ok {
-				continue
-			}
-
-			sq := findRotSquare(t1, t2, trees)
-			if sq != "" {
-				squares[sq] = struct{}{}
-			}
-		}
-	}
-
-	return len(squares), nil
+	return countSquares(input, findRotSquare), nil
 }
