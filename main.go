@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"github.com/dementati/aoc2026-go/day1"
 	"github.com/dementati/aoc2026-go/day2"
+	"github.com/dementati/aoc2026-go/day3"
 	"github.com/dementati/aoc2026-go/shared"
 	"log"
 	"time"
@@ -14,6 +15,7 @@ type Solver func(input string) (any, error)
 var days = map[int][2]Solver{
 	1: {day1.Star1, day1.Star2},
 	2: {day2.Star1, day2.Star2},
+	3: {day3.Star1, day3.Star2},
 }
 
 func main() {
