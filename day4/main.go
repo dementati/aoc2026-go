@@ -45,5 +45,6 @@ func Star1(input string) (any, error) {
 }
 
 func Star2(input string) (any, error) {
-	return nil, nil
+	input = strings.ReplaceAll(input, "\n", "")
+	return count(input), nil
 }
