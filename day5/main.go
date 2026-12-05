@@ -57,7 +57,7 @@ func parse(input string) ([]instruction, error) {
 	return ins, nil
 }
 
-func executeInstruction(val int, in instruction) (int, error) {
+func execute(val int, in instruction) (int, error) {
 	var err error
 	switch in.op {
 	case "val":
@@ -91,7 +91,7 @@ func solve(ins []instruction, pressed []instruction) (intSet, error) {
 		val := 0
 		var err error
 		for _, in := range pressed {
-			val, err = executeInstruction(val, in)
+			val, err = execute(val, in)
 			if err != nil {
 				return nil, err
 			}
@@ -147,7 +147,7 @@ func Star2(input string) (any, error) {
 		val, queue = queue[0], queue[1:]
 		visited[val] = struct{}{}
 		for _, in := range ins {
-			res, err := executeInstruction(val, in)
+			res, err := execute(val, in)
 			if err != nil {
 				return nil, err
 			}
