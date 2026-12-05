@@ -28,7 +28,12 @@ func FileCase(t *testing.T, name string, path string, want any) TestCase {
 
 func RunTests(t *testing.T, solver Solver, cases []TestCase) {
 	for _, tt := range cases {
-		t.Run(tt.Name, func(t *testing.T) {
+		name := tt.Name
+		if name == "" {
+			name = tt.Input
+		}
+
+		t.Run(name, func(t *testing.T) {
 			got, err := solver(tt.Input)
 
 			if err != nil {
