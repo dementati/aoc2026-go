@@ -86,24 +86,15 @@ func executeInstruction(val int, in instruction) (int, error) {
 	return val, nil
 }
 
-func execute(ins []instruction) (int, error) {
-	out := 0
-	var err error
-	for _, in := range ins {
-		out, err = executeInstruction(out, in)
-		if err != nil {
-			return 0, err
-		}
-	}
-
-	return out, nil
-}
-
-func getNumbers(ins []instruction, pressed []instruction) (intSet, error) {
+func solve(ins []instruction, pressed []instruction) (intSet, error) {
 	if len(pressed) == 3 {
-		val, err := execute(pressed)
-		if err != nil {
-			return nil, err
+		val := 0
+		var err error
+		for _, in := range pressed {
+			val, err = executeInstruction(val, in)
+			if err != nil {
+				return nil, err
+			}
 		}
 
 		return intSet{
@@ -113,7 +104,7 @@ func getNumbers(ins []instruction, pressed []instruction) (intSet, error) {
 
 	out := intSet{}
 	for _, in := range ins {
-		res, err := getNumbers(ins, append(pressed, in))
+		res, err := solve(ins, append(pressed, in))
 		if err != nil {
 			return nil, err
 		}
@@ -129,7 +120,7 @@ func Star1(input string) (any, error) {
 		return nil, err
 	}
 
-	numbers, err := getNumbers(ins, []instruction{})
+	numbers, err := solve(ins, []instruction{})
 	if err != nil {
 		return nil, err
 	}
