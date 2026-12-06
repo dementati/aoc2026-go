@@ -7,6 +7,7 @@ import (
 	"github.com/dementati/aoc2026-go/day3"
 	"github.com/dementati/aoc2026-go/day4"
 	"github.com/dementati/aoc2026-go/day5"
+	"github.com/dementati/aoc2026-go/day6"
 	"github.com/dementati/aoc2026-go/shared"
 	"log"
 	"time"
@@ -20,6 +21,7 @@ var days = map[int][2]Solver{
 	3: {day3.Star1, day3.Star2},
 	4: {day4.Star1, day4.Star2},
 	5: {day5.Star1, day5.Star2},
+	6: {day6.Star1, day6.Star2},
 }
 
 func main() {
@@ -38,5 +40,5 @@ func main() {
 	if err != nil {
 		log.Fatalf("ERROR! day %d star %d input: %s: %v", day, star, inputContent, err)
 	}
-	fmt.Printf("day %d star %d input %s: %v (%s)\n", day, star, inputContent, ans, time.Since(start))
+	fmt.Printf("day %d star %d: %v (%s)\n", day, star, ans, time.Since(start))
 }
