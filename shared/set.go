@@ -1,0 +1,43 @@
+package shared
+
+type Set[T comparable] map[T]struct{}
+
+func (s Set[T]) Add(v T) {
+	s[v] = struct{}{}
+}
+
+func (s Set[T]) Has(v T) bool {
+	_, ok := s[v]
+	return ok
+}
+
+func (s Set[T]) Contains(o Set[T]) bool {
+	for v := range o {
+		if !s.Has(v) {
+			return false
+		}
+	}
+
+	return true
+}
+
+func (s Set[T]) Disjoint(o Set[T]) bool {
+	for v := range o {
+		if s.Has(v) {
+			return false
+		}
+	}
+
+	return true
+}
+
+func (s Set[T]) Diff(o Set[T]) Set[T] {
+	out := Set[T]{}
+	for v := range s {
+		if !o.Has(v) {
+			out.Add(v)
+		}
+	}
+
+	return out
+}

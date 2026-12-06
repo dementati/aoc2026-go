@@ -9,75 +9,30 @@ import (
 	"github.com/dementati/aoc2026-go/shared"
 )
 
-// coordMap
-type coordMap map[shared.Vec]string
+type grid map[shared.Vec]string
 
-func (cm coordMap) in(p shared.Vec) bool {
-	_, ok := cm[p]
+func (g grid) has(p shared.Vec) bool {
+	_, ok := g[p]
 	return ok
 }
 
-func (cm coordMap) dim() shared.Vec {
+func (g grid) size() shared.Vec {
 	mx := 0
 	my := 0
-	for v := range cm {
-		if v.X > mx {
-			mx = v.X
+	for pos := range g {
+		if pos.X > mx {
+			mx = pos.X
 		}
 
-		if v.Y > my {
-			my = v.Y
+		if pos.Y > my {
+			my = pos.Y
 		}
 	}
 
 	return shared.Vec{X: mx + 1, Y: my + 1}
 }
 
-// idSet
-type idSet map[string]struct{}
-
-func (i idSet) add(id string) {
-	i[id] = struct{}{}
-}
-
-func (i idSet) in(id string) bool {
-	_, ok := i[id]
-	return ok
-}
-
-func (i idSet) contains(o idSet) bool {
-	for id := range o {
-		if !i.in(id) {
-			return false
-		}
-	}
-
-	return true
-}
-
-func (i idSet) disjoint(o idSet) bool {
-	for id := range o {
-		if i.in(id) {
-			return false
-		}
-	}
-
-	return true
-}
-
-func (i idSet) diff(o idSet) idSet {
-	out := idSet{}
-	for id := range i {
-		if !o.in(id) {
-			out.add(id)
-		}
-	}
-
-	return out
-}
-
-// neighbours
-type neighbours map[string]idSet
+type neighbours map[string]shared.Set[string]
 
 func parse(input string) neighbours {
 	n := neighbours{}
@@ -96,110 +51,107 @@ func parse(input string) neighbours {
 	return n
 }
 
-func (n neighbours) add(id string, nn string) {
-	_, ok := n[id]
-	if !ok {
-		n[id] = idSet{}
+func (n neighbours) add(id, nn string) {
+	if n[id] == nil {
+		n[id] = shared.Set[string]{}
 	}
 
-	n[id].add(nn)
+	n[id].Add(nn)
 }
 
-func (n neighbours) corner() string {
-	for k, v := range n {
-		if len(v) == 2 {
-			return k
+func (n neighbours) corner() (string, bool) {
+	for _, k := range slices.Sorted(maps.Keys(n)) {
+		if len(n[k]) == 2 {
+			return k, true
 		}
 	}
 
-	return ""
+	return "", false
 }
 
-func (n neighbours) query(nn idSet, ex idSet) string {
-	for k, v := range n {
-		if !ex.in(k) && v.contains(nn) && v.disjoint(ex) {
-			return k
+func (n neighbours) query(inc, exc shared.Set[string]) (string, bool) {
+	for id, idn := range n {
+		if !exc.Has(id) && idn.Contains(inc) && idn.Disjoint(exc) {
+			return id, true
 		}
 	}
 
-	return ""
+	return "", false
 }
 
-func build(n neighbours) coordMap {
-	c := n.corner()
-	v := idSet{}
+func buildGrid(n neighbours) grid {
+	c, _ := n.corner()
+	v := shared.Set[string]{}
 
-	coords := coordMap{}
-	coords[shared.Vec{X: 0, Y: 0}] = c
-	v.add(c)
+	g := grid{}
+	g[shared.Zero] = c
+	v.Add(c)
 
-	cn := slices.Collect(maps.Keys(n[c]))
-	coords[shared.Vec{X: 0, Y: 1}] = cn[0]
-	coords[shared.Vec{X: 1, Y: 0}] = cn[1]
-	v.add(cn[0])
-	v.add(cn[1])
+	cn := slices.Sorted(maps.Keys(n[c]))
+	g[shared.Down] = cn[0]
+	g[shared.Right] = cn[1]
+	v.Add(cn[0])
+	v.Add(cn[1])
 
 	queue := []shared.Vec{{X: 0, Y: 2}, {X: 1, Y: 1}, {X: 2, Y: 0}}
-	var cur shared.Vec
 	for len(queue) > 0 {
-		cur, queue = queue[0], queue[1:]
+		cur := queue[0]
+		queue = queue[1:]
 
-		// Find all known neighbours
-		curN := idSet{}
+		curN := shared.Set[string]{}
 		if cur.X-1 >= 0 {
-			curN.add(coords[shared.Vec{X: cur.X - 1, Y: cur.Y}])
+			curN.Add(g[cur.Add(shared.Left)])
 		}
 
 		if cur.Y-1 >= 0 {
-			curN.add(coords[shared.Vec{X: cur.X, Y: cur.Y - 1}])
+			curN.Add(g[cur.Add(shared.Up)])
 		}
 
-		id := n.query(curN, v.diff(curN))
+		id, ok := n.query(curN, v.Diff(curN))
 
-		if id != "" {
-			coords[cur] = id
-			v.add(id)
+		if ok {
+			g[cur] = id
+			v.Add(id)
 
-			n1 := shared.Vec{X: cur.X + 1, Y: cur.Y}
-			if !coords.in(n1) {
+			n1 := cur.Add(shared.Right)
+			if !g.has(n1) {
 				queue = append(queue, n1)
 			}
 
-			n2 := shared.Vec{X: cur.X, Y: cur.Y + 1}
-			if !coords.in(n2) {
+			n2 := cur.Add(shared.Down)
+			if !g.has(n2) {
 				queue = append(queue, n2)
 			}
 		}
 
 	}
 
-	return coords
+	return g
+}
+
+func convert(v shared.Vec) shared.Vec {
+	return shared.Vec{X: -v.Y, Y: v.X}
 }
 
 func Star1(input string) (any, error) {
 	n := parse(input)
-	coords := build(n)
-	return coords[coords.dim().Sdiv(2)], nil
+	g := buildGrid(n)
+	return g[g.size().Sdiv(2)], nil
 }
 
 func Star2(input string) (any, error) {
 	n := parse(input)
-	coords2id := build(n)
+	g := buildGrid(n)
 
-	id2coords := map[string]shared.Vec{}
-	for k, v := range coords2id {
-		id2coords[v] = k
+	positions := map[string]shared.Vec{}
+	for pos, id := range g {
+		positions[id] = pos
 	}
 
-	d := id2coords["2"].Sub(id2coords["1"])
-	d = d.Div(d.Abs())
-	off := shared.Vec{X: 47 - 27, Y: 30 - 4}
-
-	fmt.Printf("%v\n", d)
-	fmt.Printf("%v\n", id2coords["2"].Sub(id2coords["1"]))
-	fmt.Printf("%v\n", id2coords["1"])
-
-	target := id2coords["2026"].Add(off)
+	t1 := shared.Vec{X: 47, Y: 30}
+	c1 := convert(positions["1"])
+	off := t1.Sub(c1)
+	target := convert(positions["2026"]).Add(off)
 
 	return fmt.Sprintf("%v,%v", target.X, target.Y), nil
 }

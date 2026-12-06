@@ -5,6 +5,14 @@ type Vec struct {
 	Y int
 }
 
+var (
+	Zero  = Vec{X: 0, Y: 0}
+	Up    = Vec{X: 0, Y: -1}
+	Down  = Vec{X: 0, Y: 1}
+	Left  = Vec{X: -1, Y: 0}
+	Right = Vec{X: 1, Y: 0}
+)
+
 func (v Vec) Abs() Vec {
 	return Vec{Abs(v.X), Abs(v.Y)}
 }
