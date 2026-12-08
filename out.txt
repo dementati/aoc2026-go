@@ -1,2 +1,0 @@
-Ins = 308, names = 633
-day 7 star 2: <nil> (21.296621ms)
