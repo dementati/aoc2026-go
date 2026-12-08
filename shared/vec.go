@@ -17,6 +17,10 @@ func (v Vec) Abs() Vec {
 	return Vec{Abs(v.X), Abs(v.Y)}
 }
 
+func (v Vec) Factors() []float64 {
+	return []float64{float64(v.X), float64(v.Y)}
+}
+
 func (v Vec) Sdiv(n int) Vec {
 	return Vec{v.X / n, v.Y / n}
 }

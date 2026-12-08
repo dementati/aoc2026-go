@@ -2,11 +2,13 @@ package day7
 
 import (
 	"fmt"
+	"math"
 	"regexp"
 	"strconv"
 	"strings"
 
 	"github.com/dementati/aoc2026-go/shared"
+	"gonum.org/v1/gonum/mat"
 )
 
 type instruction struct {
@@ -15,6 +17,62 @@ type instruction struct {
 	pos shared.Vec
 	p1  string
 	p2  string
+}
+
+func (i instruction) coefficients(idx map[string]int) []float64 {
+	out := make([]float64, len(idx))
+
+	if i.op == "at" {
+		out[idx[i.id]] = 1
+	} else if i.op == "rel" {
+		out[idx[i.id]] = 1
+		out[idx[i.p1]] = -1
+	} else {
+		out[idx[i.id]] = 1
+		out[idx[i.p1]] = -0.5
+		out[idx[i.p2]] = -0.5
+	}
+
+	return out
+}
+
+func buildCoefficientMatrix(idx map[string]int, ins []instruction) []float64 {
+	data := []float64{}
+	for _, in := range ins {
+		data = append(data, in.coefficients(idx)...)
+	}
+	return data
+}
+
+func buildConstantMatrix(ins []instruction) []float64 {
+	data := []float64{}
+	for _, in := range ins {
+		data = append(data, in.pos.Factors()...)
+	}
+	return data
+}
+
+func buildIdx(ins []instruction) map[string]int {
+	out := map[string]int{}
+	i := 0
+	for _, in := range ins {
+		if _, ok := out[in.id]; !ok {
+			out[in.id] = i
+			i++
+		}
+
+		if _, ok := out[in.p1]; in.p1 != "" && !ok {
+			out[in.p1] = i
+			i++
+		}
+
+		if _, ok := out[in.p2]; in.p2 != "" && !ok {
+			out[in.p2] = i
+			i++
+		}
+	}
+
+	return out
 }
 
 var atRe = regexp.MustCompile(`(\w+) is at (\d+),(\d+)`)
@@ -72,5 +130,17 @@ func Star1(input string) (any, error) {
 }
 
 func Star2(input string) (any, error) {
-	return nil, nil
+	ins := parse(input)
+	idx := buildIdx(ins)
+
+	A := mat.NewDense(len(ins), len(idx), buildCoefficientMatrix(idx, ins))
+	B := mat.NewDense(len(ins), 2, buildConstantMatrix(ins))
+
+	var X mat.Dense
+	if err := X.Solve(A, B); err != nil {
+		return nil, err
+	}
+
+	row := X.RowView(idx["X"])
+	return fmt.Sprintf("%v,%v", math.Round(row.AtVec(0)), math.Round(row.AtVec(1))), nil
 }
