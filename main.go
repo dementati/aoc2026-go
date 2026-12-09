@@ -10,6 +10,7 @@ import (
 	"github.com/dementati/aoc2026-go/day6"
 	"github.com/dementati/aoc2026-go/day7"
 	"github.com/dementati/aoc2026-go/day8"
+	"github.com/dementati/aoc2026-go/day9"
 	"github.com/dementati/aoc2026-go/shared"
 	"log"
 	"time"
@@ -26,6 +27,7 @@ var days = map[int][2]Solver{
 	6: {day6.Star1, day6.Star2},
 	7: {day7.Star1, day7.Star2},
 	8: {day8.Star1, day8.Star2},
+	9: {day9.Star1, day9.Star2},
 }
 
 func main() {

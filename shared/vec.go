@@ -13,6 +13,22 @@ var (
 	Right = Vec{X: 1, Y: 0}
 )
 
+func (v Vec) Left() Vec {
+	return v.Add(Left)
+}
+
+func (v Vec) Right() Vec {
+	return v.Add(Right)
+}
+
+func (v Vec) Up() Vec {
+	return v.Add(Up)
+}
+
+func (v Vec) Down() Vec {
+	return v.Add(Down)
+}
+
 func (v Vec) Abs() Vec {
 	return Vec{Abs(v.X), Abs(v.Y)}
 }
