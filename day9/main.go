@@ -31,26 +31,9 @@ var glyphs = map[rune]rune{
 type grid struct {
 	g    map[shared.Vec]rune
 	size shared.Vec
-	u    shared.UnionFind[shared.Vec]
 }
 
 func (g grid) set(p shared.Vec, c rune) {
-	if g.connectDown(p.Up()) && (c == '|' || c == 'L' || c == 'J') {
-		g.u.Union(p, p.Up())
-	}
-
-	if g.connectUp(p.Down()) && (c == '|' || c == 'F' || c == '7') {
-		g.u.Union(p, p.Down())
-	}
-
-	if g.connectLeft(p.Right()) && (c == '-' || c == 'F' || c == 'L') {
-		g.u.Union(p, p.Right())
-	}
-
-	if g.connectRight(p.Left()) && (c == '-' || c == '7' || c == 'J') {
-		g.u.Union(p, p.Left())
-	}
-
 	g.g[p] = c
 }
 
@@ -186,7 +169,7 @@ func parse(input string) grid {
 		}
 	}
 
-	return grid{g: g, size: sz, u: shared.NewUnionFind[shared.Vec]()}
+	return grid{g: g, size: sz}
 }
 
 type edge struct {
