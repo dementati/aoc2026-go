@@ -2,7 +2,6 @@ package day9
 
 import (
 	"fmt"
-	"maps"
 	"strings"
 
 	"github.com/dementati/aoc2026-go/shared"
@@ -53,14 +52,6 @@ func (g grid) set(p shared.Vec, c rune) {
 	}
 
 	g.g[p] = c
-}
-
-func (g grid) clone() grid {
-	return grid{
-		g:    maps.Clone(g.g),
-		size: g.size,
-		u:    maps.Clone(g.u),
-	}
 }
 
 func (g grid) blocked(s shared.Vec, d shared.Vec) bool {
@@ -158,10 +149,6 @@ func (g grid) unblocked() int {
 	return out
 }
 
-func (g grid) loops() int {
-	return len(g.u.Groups())
-}
-
 func (g grid) update() {
 	updates := 1
 	for updates > 0 {
@@ -205,7 +192,6 @@ func (g grid) update() {
 	}
 }
 
-// prettyPrint is print with box-drawing glyphs instead of the ASCII stand-ins.
 func (g grid) prettyPrint() {
 	var sb strings.Builder
 	sb.WriteByte('\n')
