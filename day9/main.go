@@ -127,17 +127,6 @@ func (g grid) connectDown(p shared.Vec) bool {
 	return g.g[p] == 'F' || g.g[p] == '|' || g.g[p] == '7'
 }
 
-func (g grid) open() int {
-	out := 0
-	for _, c := range g.g {
-		if c == '.' {
-			out++
-		}
-	}
-
-	return out
-}
-
 func (g grid) unblocked() int {
 	out := 0
 	for _, c := range g.g {
@@ -147,49 +136,6 @@ func (g grid) unblocked() int {
 	}
 
 	return out
-}
-
-func (g grid) update() {
-	updates := 1
-	for updates > 0 {
-		updates = 0
-
-		for p, c := range g.g {
-			if c != '.' {
-				continue
-			}
-
-			if g.blocked(p, p.Left()) && g.blocked(p, p.Up()) {
-				g.set(p, 'F')
-			} else if g.blocked(p, p.Left()) && g.blocked(p, p.Down()) {
-				g.set(p, 'L')
-			} else if g.blocked(p, p.Right()) && g.blocked(p, p.Up()) {
-				g.set(p, '7')
-			} else if g.blocked(p, p.Right()) && g.blocked(p, p.Down()) {
-				g.set(p, 'J')
-			} else if g.blocked(p, p.Left()) && g.blocked(p, p.Right()) {
-				g.set(p, '|')
-			} else if g.blocked(p, p.Up()) && g.blocked(p, p.Down()) {
-				g.set(p, '-')
-			} else if g.connectRight(p.Left()) && g.connectLeft(p.Right()) {
-				g.set(p, '-')
-			} else if g.connectUp(p.Down()) && g.connectDown(p.Up()) {
-				g.set(p, '|')
-			} else if g.connectRight(p.Left()) && g.connectUp(p.Down()) {
-				g.set(p, '7')
-			} else if g.connectLeft(p.Right()) && g.connectUp(p.Down()) {
-				g.set(p, 'F')
-			} else if g.connectLeft(p.Right()) && g.connectDown(p.Up()) {
-				g.set(p, 'L')
-			} else if g.connectRight(p.Left()) && g.connectDown(p.Up()) {
-				g.set(p, 'J')
-			} else {
-				continue
-			}
-
-			updates += 1
-		}
-	}
 }
 
 func (g grid) prettyPrint() {
@@ -241,13 +187,6 @@ func parse(input string) grid {
 	}
 
 	return grid{g: g, size: sz, u: shared.UnionFind[shared.Vec]{}}
-}
-
-func Star1(input string) (any, error) {
-	g := parse(input)
-	g.prettyPrint()
-	g.update()
-	return g.score(), nil
 }
 
 type edge struct {
@@ -305,12 +244,14 @@ func neighbours(v shared.Vec) []edge {
 	}
 }
 
-func (g grid) update2() {
+func (g grid) update(useLoopRule bool) {
 	es := edges{}
 
 	u := shared.UnionFind[edge]{}
 
-	for g.open() > 0 {
+	last := -1
+	for len(es) != last {
+		last = len(es)
 		for p1 := range g.g {
 			for p2 := range g.g {
 				if p1.Manhattan(p2) != 1 {
@@ -337,6 +278,10 @@ func (g grid) update2() {
 
 				if g.blocked(p1, p2) {
 					es[e] = false
+					continue
+				}
+
+				if !useLoopRule {
 					continue
 				}
 
@@ -411,10 +356,14 @@ func (g grid) update2() {
 	}
 }
 
+func Star1(input string) (any, error) {
+	g := parse(input)
+	g.update(false)
+	return g.score(), nil
+}
+
 func Star2(input string) (any, error) {
 	g := parse(input)
-	fmt.Printf("%v\n", g.size)
-	g.update2()
-	g.prettyPrint()
+	g.update(true)
 	return g.score(), nil
 }
