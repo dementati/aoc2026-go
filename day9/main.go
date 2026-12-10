@@ -1,7 +1,6 @@
 package day9
 
 import (
-	"fmt"
 	"strings"
 
 	"github.com/dementati/aoc2026-go/shared"
@@ -215,13 +214,13 @@ func (g grid) update(useLoopRule bool) {
 	es := edges{}
 
 	remaining := shared.Set[edge]{}
-	for p1 := range g.g {
-		for p2 := range g.g {
-			if p1.Manhattan(p2) != 1 {
-				continue
-			}
+	for p := range g.g {
+		if _, ok := g.g[p.Right()]; ok {
+			remaining.Add(newEdge(p, p.Right()))
+		}
 
-			remaining.Add(newEdge(p1, p2))
+		if _, ok := g.g[p.Down()]; ok {
+			remaining.Add(newEdge(p, p.Down()))
 		}
 	}
 
