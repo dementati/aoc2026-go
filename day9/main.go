@@ -247,63 +247,65 @@ func neighbours(v shared.Vec) []edge {
 func (g grid) update(useLoopRule bool) {
 	es := edges{}
 
+	remaining := shared.Set[edge]{}
+	for p1 := range g.g {
+		for p2 := range g.g {
+			if p1.Manhattan(p2) != 1 {
+				continue
+			}
+
+			remaining.Add(newEdge(p1, p2))
+		}
+	}
+
 	u := shared.UnionFind[edge]{}
 
 	last := -1
 	for len(es) != last {
 		last = len(es)
-		for p1 := range g.g {
-			for p2 := range g.g {
-				if p1.Manhattan(p2) != 1 {
-					continue
-				}
+		for e := range remaining {
+			if g.connected(e.a, e.b) {
+				es[e] = true
+				remaining.Remove(e)
 
-				e := newEdge(p1, p2)
-
-				if _, ok := es[e]; ok {
-					continue
-				}
-
-				if g.connected(p1, p2) {
-					es[e] = true
-
-					for n := range e.neighbours() {
-						if es.open(n) {
-							u.Union(e, n)
-						}
-					}
-
-					continue
-				}
-
-				if g.blocked(p1, p2) {
-					es[e] = false
-					continue
-				}
-
-				if !useLoopRule {
-					continue
-				}
-
-				// If forms premature loop, set false
-				a := shared.Set[edge]{}
-				for _, n := range neighbours(p1) {
+				for n := range e.neighbours() {
 					if es.open(n) {
-						a.Add(u.Find(n))
+						u.Union(e, n)
 					}
 				}
 
-				b := shared.Set[edge]{}
-				for _, n := range neighbours(p2) {
-					if es.open(n) {
-						b.Add(u.Find(n))
-					}
-				}
+				continue
+			}
 
-				group := a.First()
-				if len(a) == 1 && group == b.First() && len(u.Groups()[group]) != g.unblocked()-1 {
-					es[e] = false
+			if g.blocked(e.a, e.b) || g.blocked(e.b, e.a) {
+				es[e] = false
+				remaining.Remove(e)
+				continue
+			}
+
+			if !useLoopRule {
+				continue
+			}
+
+			// If forms premature loop, set false
+			a := shared.Set[edge]{}
+			for _, n := range neighbours(e.a) {
+				if es.open(n) {
+					a.Add(u.Find(n))
 				}
+			}
+
+			b := shared.Set[edge]{}
+			for _, n := range neighbours(e.b) {
+				if es.open(n) {
+					b.Add(u.Find(n))
+				}
+			}
+
+			group := a.First()
+			if len(a) == 1 && group == b.First() && len(u.Groups()[group]) != g.unblocked()-1 {
+				es[e] = false
+				remaining.Remove(e)
 			}
 		}
 
