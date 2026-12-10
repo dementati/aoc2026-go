@@ -121,22 +121,6 @@ func (g grid) unblocked() int {
 	return out
 }
 
-func (g grid) prettyPrint() {
-	var sb strings.Builder
-	sb.WriteByte('\n')
-	for y := 0; y < g.size.Y; y++ {
-		for x := 0; x < g.size.X; x++ {
-			c := g.g[shared.Vec{X: x, Y: y}]
-			if gl, ok := glyphs[c]; ok {
-				c = gl
-			}
-			sb.WriteRune(c)
-		}
-		sb.WriteByte('\n')
-	}
-	fmt.Print(sb.String())
-}
-
 func (g grid) score() int {
 	out := 0
 	for y := 0; y < g.size.Y; y++ {
