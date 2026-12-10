@@ -56,3 +56,7 @@ func (v Vec) Mul(o Vec) Vec {
 func (v Vec) Div(o Vec) Vec {
 	return Vec{v.X / o.X, v.Y / o.Y}
 }
+
+func (v Vec) Manhattan(o Vec) int {
+	return Abs(v.X-o.X) + Abs(v.Y-o.Y)
+}

@@ -1,9 +1,27 @@
 package shared
 
+import "maps"
+
 type Set[T comparable] map[T]struct{}
+
+func (s Set[T]) First() T {
+	var v T
+	for v = range s {
+		break
+	}
+	return v
+}
 
 func (s Set[T]) Add(v T) {
 	s[v] = struct{}{}
+}
+
+func (s Set[T]) Remove(v T) {
+	delete(s, v)
+}
+
+func (s Set[T]) Clone() Set[T] {
+	return maps.Clone(s)
 }
 
 func (s Set[T]) Has(v T) bool {
