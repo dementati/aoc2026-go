@@ -186,7 +186,7 @@ func parse(input string) grid {
 		}
 	}
 
-	return grid{g: g, size: sz, u: shared.UnionFind[shared.Vec]{}}
+	return grid{g: g, size: sz, u: shared.NewUnionFind[shared.Vec]()}
 }
 
 type edge struct {
@@ -258,7 +258,7 @@ func (g grid) update(useLoopRule bool) {
 		}
 	}
 
-	u := shared.UnionFind[edge]{}
+	u := shared.NewUnionFind[edge]()
 
 	last := -1
 	for len(es) != last {
@@ -303,7 +303,7 @@ func (g grid) update(useLoopRule bool) {
 			}
 
 			group := a.First()
-			if len(a) == 1 && group == b.First() && len(u.Groups()[group]) != g.unblocked()-1 {
+			if len(a) == 1 && group == b.First() && u.Size(group) != g.unblocked()-1 {
 				es[e] = false
 				remaining.Remove(e)
 			}
@@ -353,8 +353,6 @@ func (g grid) update(useLoopRule bool) {
 				g.set(p, 'L')
 			}
 		}
-
-		g.prettyPrint()
 	}
 }
 

@@ -17,6 +17,7 @@ func TestStar2(t *testing.T) {
 	tests := []shared.TestCase{
 		shared.FileCase(t, "example.txt", "example.txt", 662985),
 		shared.FileCase(t, "large.txt", "large.txt", 2663193),
+		shared.FileCase(t, "input.txt", "input.txt", 8780638291),
 	}
 
 	shared.RunTests(t, Star2, tests)
