@@ -1,10 +1,8 @@
 package day9
 
 import (
-	"cmp"
 	"fmt"
 	"maps"
-	"slices"
 	"strings"
 
 	"github.com/dementati/aoc2026-go/shared"
@@ -20,15 +18,24 @@ var scores = map[rune]int{
 	'.': 0,
 }
 
+var glyphs = map[rune]rune{
+	'|': '│',
+	'-': '─',
+	'F': '┌',
+	'7': '┐',
+	'L': '└',
+	'J': '┘',
+	'.': '·',
+	'#': '█',
+}
+
 type grid struct {
 	g    map[shared.Vec]rune
 	size shared.Vec
 	u    shared.UnionFind[shared.Vec]
 }
 
-func (g grid) set(p shared.Vec, c rune) bool {
-	el := g.earlyLoop(p, c)
-
+func (g grid) set(p shared.Vec, c rune) {
 	if g.connectDown(p.Up()) && (c == '|' || c == 'L' || c == 'J') {
 		g.u.Union(p, p.Up())
 	}
@@ -46,8 +53,6 @@ func (g grid) set(p shared.Vec, c rune) bool {
 	}
 
 	g.g[p] = c
-
-	return el
 }
 
 func (g grid) clone() grid {
@@ -56,86 +61,6 @@ func (g grid) clone() grid {
 		size: g.size,
 		u:    maps.Clone(g.u),
 	}
-}
-
-func (g grid) earlyLoop(p shared.Vec, c rune) bool {
-	var p1, p2 shared.Vec
-	switch c {
-	case '|':
-		p1 = p.Up()
-		p2 = p.Down()
-	case '-':
-		p1 = p.Left()
-		p2 = p.Right()
-	case 'F':
-		p1 = p.Right()
-		p2 = p.Down()
-	case '7':
-		p1 = p.Left()
-		p2 = p.Down()
-	case 'L':
-		p1 = p.Right()
-		p2 = p.Up()
-	case 'J':
-		p1 = p.Left()
-		p2 = p.Up()
-	}
-
-	x := g.u.Find(p1) == g.u.Find(p2) && g.open() > 1
-
-	if x {
-		fmt.Printf("EL: %v\n", x)
-	}
-	return x
-}
-
-func (g grid) placements() map[shared.Vec][]rune {
-	runes := shared.Set[rune]{}
-	for k := range scores {
-		if k == '.' {
-			continue
-		}
-
-		runes.Add(k)
-	}
-
-	out := map[shared.Vec][]rune{}
-	for p, c := range g.g {
-
-		if c == '.' {
-			legal := runes.Clone()
-
-			if g.blocked(p, p.Up()) || g.blocked(p, p.Down()) || g.connectRight(p.Left()) || g.connectLeft(p.Right()) {
-				legal.Remove('|')
-			}
-
-			if g.blocked(p, p.Left()) || g.blocked(p, p.Right()) || g.connectUp(p.Down()) || g.connectDown(p.Up()) {
-				legal.Remove('-')
-			}
-
-			if g.blocked(p, p.Down()) || g.blocked(p, p.Right()) || g.connectDown(p.Up()) || g.connectRight(p.Left()) {
-				legal.Remove('F')
-			}
-
-			if g.blocked(p, p.Down()) || g.blocked(p, p.Left()) || g.connectDown(p.Up()) || g.connectLeft(p.Right()) {
-				legal.Remove('7')
-			}
-
-			if g.blocked(p, p.Up()) || g.blocked(p, p.Right()) || g.connectUp(p.Down()) || g.connectRight(p.Left()) {
-				legal.Remove('L')
-			}
-
-			if g.blocked(p, p.Up()) || g.blocked(p, p.Left()) || g.connectUp(p.Down()) || g.connectLeft(p.Right()) {
-				legal.Remove('J')
-			}
-
-			for c := range legal {
-				out[p] = append(out[p], c)
-			}
-		}
-	}
-
-	return out
 }
 
 func (g grid) blocked(s shared.Vec, d shared.Vec) bool {
@@ -237,7 +162,7 @@ func (g grid) loops() int {
 	return len(g.u.Groups())
 }
 
-func (g grid) update() bool {
+func (g grid) update() {
 	updates := 1
 	for updates > 0 {
 		updates = 0
@@ -247,66 +172,37 @@ func (g grid) update() bool {
 				continue
 			}
 
-			var el bool
 			if g.blocked(p, p.Left()) && g.blocked(p, p.Up()) {
-				el = g.set(p, 'F')
+				g.set(p, 'F')
 			} else if g.blocked(p, p.Left()) && g.blocked(p, p.Down()) {
-				el = g.set(p, 'L')
+				g.set(p, 'L')
 			} else if g.blocked(p, p.Right()) && g.blocked(p, p.Up()) {
-				el = g.set(p, '7')
+				g.set(p, '7')
 			} else if g.blocked(p, p.Right()) && g.blocked(p, p.Down()) {
-				el = g.set(p, 'J')
+				g.set(p, 'J')
 			} else if g.blocked(p, p.Left()) && g.blocked(p, p.Right()) {
-				el = g.set(p, '|')
+				g.set(p, '|')
 			} else if g.blocked(p, p.Up()) && g.blocked(p, p.Down()) {
-				el = g.set(p, '-')
+				g.set(p, '-')
 			} else if g.connectRight(p.Left()) && g.connectLeft(p.Right()) {
-				el = g.set(p, '-')
+				g.set(p, '-')
 			} else if g.connectUp(p.Down()) && g.connectDown(p.Up()) {
-				el = g.set(p, '|')
+				g.set(p, '|')
 			} else if g.connectRight(p.Left()) && g.connectUp(p.Down()) {
-				el = g.set(p, '7')
+				g.set(p, '7')
 			} else if g.connectLeft(p.Right()) && g.connectUp(p.Down()) {
-				el = g.set(p, 'F')
+				g.set(p, 'F')
 			} else if g.connectLeft(p.Right()) && g.connectDown(p.Up()) {
-				el = g.set(p, 'L')
+				g.set(p, 'L')
 			} else if g.connectRight(p.Left()) && g.connectDown(p.Up()) {
-				el = g.set(p, 'J')
+				g.set(p, 'J')
 			} else {
 				continue
-			}
-
-			if el {
-				return true
 			}
 
 			updates += 1
 		}
 	}
-
-	return false
-}
-
-func (g grid) print() {
-	fmt.Print("\n")
-	for y := 0; y < g.size.Y; y++ {
-		for x := 0; x < g.size.X; x++ {
-			fmt.Printf("%c", g.g[shared.Vec{X: x, Y: y}])
-		}
-
-		fmt.Print("\n")
-	}
-}
-
-var glyphs = map[rune]rune{
-	'|': '│',
-	'-': '─',
-	'F': '┌',
-	'7': '┐',
-	'L': '└',
-	'J': '┘',
-	'.': '·',
-	'#': '█',
 }
 
 // prettyPrint is print with box-drawing glyphs instead of the ASCII stand-ins.
@@ -363,51 +259,9 @@ func parse(input string) grid {
 
 func Star1(input string) (any, error) {
 	g := parse(input)
-	g.print()
+	g.prettyPrint()
 	g.update()
 	return g.score(), nil
-}
-
-func test(g grid) (int, bool) {
-	// Enumerate every legal placement in every open position
-	placements := g.placements()
-
-	// If no legal placements for some open position, the grid is dead
-	if len(placements) == 0 || len(placements) < g.open() {
-		return 0, false
-	}
-
-	// Fewest positions first
-	positions := slices.SortedFunc(maps.Keys(placements), func(p1, p2 shared.Vec) int {
-		return cmp.Compare(len(placements[p1]), len(placements[p2]))
-	})
-
-	p := positions[0]
-
-	for _, c := range placements[p] {
-		// - Set placement
-		gc := g.clone()
-		gc.set(p, c)
-
-		// - Run update
-		if gc.update() {
-			continue
-		}
-
-		// - If no open spots, return answer
-		if gc.open() == 0 && gc.loops() == 1 {
-			gc.prettyPrint()
-			return gc.score(), true
-		}
-
-		// - If open spots, call test on clone of grid
-		score, ok := test(gc)
-		if ok {
-			return score, true
-		}
-	}
-
-	return 0, false
 }
 
 type edge struct {
