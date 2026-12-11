@@ -1,5 +1,7 @@
 package shared
 
+import "math"
+
 type Vec struct {
 	X int
 	Y int
@@ -59,4 +61,8 @@ func (v Vec) Div(o Vec) Vec {
 
 func (v Vec) Manhattan(o Vec) int {
 	return Abs(v.X-o.X) + Abs(v.Y-o.Y)
+}
+
+func (v Vec) Euclidean(o Vec) float64 {
+	return math.Sqrt(math.Pow(float64(v.X-o.X), 2) + math.Pow(float64(v.Y-o.Y), 2))
 }
